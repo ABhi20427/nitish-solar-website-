@@ -19,7 +19,7 @@ export async function sendLeadEmail(data: EmailData) {
   const primaryHost = process.env.ZOHO_SMTP_HOST || 'smtp.zoho.in';
   const primaryPort = Number(process.env.ZOHO_SMTP_PORT) || 465;
   const user = process.env.ZOHO_SMTP_USER || 'nitishsolar@zohomail.in';
-  const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_SMTP_PASSWORD || '';
+  const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_SMTP_PASSWORD;
   const toEmail = process.env.ZOHO_MAIL_TO || 'nitishsolar@zohomail.in';
 
   console.log('[MAILER] Initiating email delivery sequence...');
@@ -172,7 +172,7 @@ export async function sendCustomerThankYouEmail(data: EmailData) {
   const primaryHost = process.env.ZOHO_SMTP_HOST || 'smtp.zoho.in';
   const primaryPort = Number(process.env.ZOHO_SMTP_PORT) || 465;
   const user = process.env.ZOHO_SMTP_USER || 'nitishsolar@zohomail.in';
-  const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_SMTP_PASSWORD || '';
+  const pass = process.env.ZOHO_SMTP_PASS || process.env.ZOHO_SMTP_PASSWORD;
 
   if (!data.email || !data.email.trim()) {
     throw new Error('Customer email address is missing.');
