@@ -9,7 +9,6 @@ import { QuoteModal } from '@/components/public/quote-modal';
 import { DiscoverSolarExperience } from '@/components/public/discover-solar/discover-solar-experience';
 import { Button } from '@/components/ui/button';
 import { calculateSolarSystem } from '@/lib/solar-calc';
-import { useSolarStore } from '@/lib/store-context';
 import {
   Zap,
   Building2,
@@ -18,7 +17,6 @@ import {
   Calculator,
   ArrowRight,
   CheckCircle2,
-  Send,
   ArrowUpRight,
   Shield,
   Activity,
@@ -134,11 +132,9 @@ function formatIndianNumber(val: number): string {
 }
 
 export default function HomePage() {
-  const { addLead } = useSolarStore();
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
   const [isDiscoverSolarOpen, setIsDiscoverSolarOpen] = useState(false);
   const [quickBill, setQuickBill] = useState(25000);
-  const [formSubmitted, setFormSubmitted] = useState(false);
 
   // Closing value-strip scroll reveal — fires once when the strip enters view,
   // driving a single staggered CSS entrance for all four items.
@@ -198,20 +194,6 @@ export default function HomePage() {
       window.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
     }
   };
-
-  // Quote Form State
-  const [leadForm, setLeadForm] = useState({
-    name: '',
-    company: '',
-    phone: '',
-    email: '',
-    location: '',
-    propertyType: 'COMMERCIAL' as 'RESIDENTIAL' | 'COMMERCIAL' | 'INDUSTRIAL',
-    requiredCapacity: 25,
-    monthlyBill: 25000,
-    message: '',
-    website_hp: '',
-  });
 
   const quickCalc = calculateSolarSystem({ monthlyBillAmount: quickBill });
 
@@ -325,64 +307,6 @@ export default function HomePage() {
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, []);
-
-  const [isSubmittingLead, setIsSubmittingLead] = useState(false);
-  const [leadErrorMessage, setLeadErrorMessage] = useState('');
-
-  const handleLeadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!leadForm.name || !leadForm.phone) return;
-
-    setIsSubmittingLead(true);
-    setLeadErrorMessage('');
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: leadForm.name,
-          company: leadForm.company,
-          phone: leadForm.phone,
-          email: leadForm.email,
-          location: leadForm.location,
-          propertyType: leadForm.propertyType,
-          requiredCapacity: Number(leadForm.requiredCapacity) || quickCalc.recommendedCapacityKw,
-          monthlyBill: Number(quickBill),
-          message: leadForm.message,
-          website_hp: leadForm.website_hp,
-          source: 'nitish solar Homepage Quick Form',
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        addLead({
-          fullName: leadForm.name,
-          companyName: leadForm.company,
-          phone: leadForm.phone,
-          email: leadForm.email || `${leadForm.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
-          customerType: leadForm.propertyType,
-          monthlyBillAmount: Number(quickBill),
-          city: leadForm.location || 'Chennai',
-          state: 'Tamil Nadu',
-          address: 'Chromepet, Chennai',
-          proposedCapacityKw: Number(leadForm.requiredCapacity) || quickCalc.recommendedCapacityKw,
-          notes: leadForm.message || `Lead request submitted to nitish solar website homepage.`,
-          source: 'nitish solar Homepage Form',
-          priority: 'HIGH',
-        });
-        setFormSubmitted(true);
-      } else {
-        setLeadErrorMessage(data.error || "We couldn't send your enquiry. Please try again.");
-      }
-    } catch (err) {
-      setLeadErrorMessage("We couldn't send your enquiry. Please try again.");
-    } finally {
-      setIsSubmittingLead(false);
-    }
-  };
 
   // Solutions Stories Data
   const SOLUTIONS_STORIES = [
@@ -1171,7 +1095,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. SECTION 7 — SOLAR CALCULATOR & PROPOSAL REQUEST */}
+      {/* 7. SECTION 7 — SOLAR CALCULATOR */}
       <section className="relative py-20 bg-[#0F172A] text-slate-100 border-t border-slate-800/80 snap-natural overflow-hidden">
         {/* Same engineering-blueprint atmosphere used in the Editorial section —
             faint grid + a soft amber glow anchored behind the estimator panel. */}
@@ -1201,7 +1125,10 @@ export default function HomePage() {
                 Adjust the interactive monthly electric bill slider to estimate system capacity sizing, annual financial savings, and subsidy eligibility for your <strong className="text-white font-semibold">nitish solar</strong> installation.
               </p>
 
-              <div className="space-y-6 pt-2">
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="space-y-6">
                 <div>
                   <div className="flex justify-between items-center text-sm font-semibold mb-2">
                     <span className="text-slate-300">Monthly Electric Bill</span>
@@ -1274,96 +1201,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Quick Inquiry Form */}
-            <div className="lg:col-span-6 bg-[#131B2E] p-6 sm:p-8 rounded-2xl border border-slate-800/70 space-y-4 shadow-xl shadow-black/30">
-              <h3 className="font-display text-xl font-semibold text-white flex items-center gap-2">
-                <Send className="w-5 h-5 text-amber-400" /> Request Custom System Proposal
-              </h3>
-              <p className="text-xs text-slate-400">
-                Receive a detailed engineering quote proposal backed by site survey evaluation from <strong className="text-slate-200">nitish solar</strong>.
-              </p>
-
-              {formSubmitted ? (
-                <div className="text-center py-8 space-y-3">
-                  <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h4 className="font-bold text-white text-base">Enquiry Received</h4>
-                  <p className="text-xs text-slate-300">Thank you. Your enquiry has been sent successfully. Our team will get back to you shortly.</p>
-                  <Button variant="outline" size="sm" className="border-slate-700 text-slate-300 hover:text-white" onClick={() => setFormSubmitted(false)}>
-                    Submit Another Inquiry
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleLeadSubmit} className="space-y-3 text-xs">
-                  {/* Honeypot Field */}
-                  <input
-                    type="text"
-                    name="website_hp"
-                    value={leadForm.website_hp}
-                    onChange={(e) => setLeadForm({ ...leadForm, website_hp: e.target.value })}
-                    style={{ display: 'none' }}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-
-                  {leadErrorMessage && (
-                    <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-300 text-xs rounded-xl">
-                      {leadErrorMessage}
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block font-semibold text-slate-300 mb-1">Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Rajesh Patil"
-                      value={leadForm.name}
-                      onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-[#0B0F17] border border-slate-800 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-semibold text-slate-300 mb-1">Phone Number *</label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={leadForm.phone}
-                        onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-[#0B0F17] border border-slate-800 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-amber-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-semibold text-slate-300 mb-1">Property Type</label>
-                      <select
-                        value={leadForm.propertyType}
-                        onChange={(e) => setLeadForm({ ...leadForm, propertyType: e.target.value as any })}
-                        className="w-full px-3.5 py-2 bg-[#0B0F17] border border-slate-800 rounded-xl text-white outline-none focus:border-amber-400 font-medium"
-                      >
-                        <option value="COMMERCIAL" className="bg-[#0B0F17]">Commercial</option>
-                        <option value="INDUSTRIAL" className="bg-[#0B0F17]">Industrial</option>
-                        <option value="RESIDENTIAL" className="bg-[#0B0F17]">Residential</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="accent"
-                    type="submit"
-                    disabled={isSubmittingLead}
-                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold border-0 py-3 mt-2 disabled:opacity-50"
-                    size="lg"
-                    icon={<ArrowRight className="w-4 h-4" />}
-                  >
-                    {isSubmittingLead ? 'Sending Proposal Request...' : 'Submit Proposal Request'}
-                  </Button>
-                </form>
-              )}
-            </div>
           </div>
         </div>
       </section>
