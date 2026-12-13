@@ -27,6 +27,7 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   });
 
   const [submittedLead, setSubmittedLead] = useState<any>(null);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -39,11 +40,6 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || !formData.phone) return;
-
-    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      setErrorMessage('Please enter a valid email address so we can confirm your enquiry.');
-      return;
-    }
 
     setIsSubmitting(true);
     setErrorMessage('');
@@ -87,9 +83,10 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           source: 'nitish solar Web Quote Form',
           priority: 'HIGH',
         });
+        setConfirmationSent(Boolean(data.confirmationSent));
         setSubmittedLead(created);
       } else {
-        setErrorMessage(data.error || "We couldn't send your enquiry. Please verify your email address and try again.");
+        setErrorMessage(data.error || "We couldn't send your enquiry. Please try again.");
       }
     } catch (err: any) {
       setErrorMessage("Could not connect to the server. Please try again.");
@@ -133,7 +130,7 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
           <div>
             <h4 className="text-xl font-bold text-white">Thank You, {submittedLead.fullName}!</h4>
             <p className="text-xs text-slate-300 mt-1 max-w-md mx-auto">
-              We've received your enquiry and sent a confirmation to your email address: <strong className="text-white font-bold">{formData.email}</strong>. Our engineering team will be in touch shortly with your personalized solar proposal.
+              We've received your enquiry{confirmationSent && <> and sent a confirmation to <strong className="text-white font-bold">{formData.email}</strong></>}. Our engineering team will be in touch shortly with your personalized solar proposal.
             </p>
           </div>
 
@@ -146,10 +143,12 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               <span className="text-slate-400">Subsidy / Tax Benefit:</span>
               <span className="font-bold text-emerald-400">₹{calcEst.subsidyEstimate.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Confirmation Email:</span>
-              <span className="font-bold text-emerald-400">Sent to {formData.email}</span>
-            </div>
+            {confirmationSent && (
+              <div className="flex justify-between">
+                <span className="text-slate-400">Confirmation Email:</span>
+                <span className="font-bold text-emerald-400">Sent to {formData.email}</span>
+              </div>
+            )}
           </div>
 
           <div className="pt-2 flex items-center justify-center gap-3">
@@ -214,10 +213,9 @@ export function QuoteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-300 mb-1">Email Address * (Confirmation Sent Here)</label>
+              <label className="block font-semibold text-slate-300 mb-1">Email Address (optional)</label>
               <input
                 type="email"
-                required
                 placeholder="name@domain.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}

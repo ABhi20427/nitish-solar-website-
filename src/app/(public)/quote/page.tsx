@@ -32,11 +32,6 @@ export default function DedicatedQuotePage() {
     e.preventDefault();
     if (!form.name || !form.phone) return;
 
-    if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setErrorMessage('Please enter a valid email address so we can confirm your enquiry.');
-      return;
-    }
-
     setIsSubmitting(true);
     setErrorMessage('');
 
@@ -77,7 +72,7 @@ export default function DedicatedQuotePage() {
           source: 'nitish solar Dedicated Quote Page',
           priority: 'HIGH',
         });
-        setSubmittedData({ email: form.email, name: form.name });
+        setSubmittedData({ email: data.confirmationSent ? form.email : '', name: form.name });
         setFormSubmitted(true);
       } else {
         setErrorMessage(data.error || "We couldn't send your enquiry. Please verify your email address and try again.");

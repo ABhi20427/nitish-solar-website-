@@ -63,7 +63,7 @@ export default function ContactPage() {
         addLead({
           fullName: form.name,
           phone: form.phone,
-          email: form.email || `${form.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
+          email: form.email,
           city: form.city || 'Chennai',
           state: 'Tamil Nadu',
           address: 'Chromepet, Chennai',

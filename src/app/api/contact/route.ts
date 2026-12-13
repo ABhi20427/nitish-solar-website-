@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendLeadEmail, sendCustomerThankYouEmail } from '@/lib/mailer';
+import { COMPANY_INFO } from '@/config/site';
+
+const FAILURE_MESSAGE = `We couldn't send your enquiry. Please call us on ${COMPANY_INFO.phone}.`;
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,9 +43,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    // Email is optional, but must be well formed when given.
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { success: false, error: 'Please enter a valid email address so we can confirm your enquiry.' },
+        { success: false, error: 'Please enter a valid email address, or leave it blank.' },
         { status: 400 }
       );
     }
@@ -60,32 +64,42 @@ export async function POST(req: NextRequest) {
       source,
     };
 
-    console.log(`[API CONTACT] Processing enquiry for: ${email}`);
+    console.log(`[API CONTACT] Processing enquiry for: ${email || phone}`);
 
-    // 4. Send Thank-You Email to Customer
-    console.log(`[API CONTACT] Sending thank-you email to customer ${email}...`);
-    await sendCustomerThankYouEmail(emailData);
-
-    // 5. Internal Admin Notification (Non-blocking fallback)
+    // 4. Notify the business first. This is the only record of the enquiry, so it must succeed.
     try {
       await sendLeadEmail(emailData);
     } catch (adminErr: any) {
-      console.warn('[API CONTACT] Internal admin lead notification notice:', adminErr?.message || adminErr);
+      console.error('[API CONTACT] Could not deliver enquiry:', adminErr?.message || adminErr);
+      return NextResponse.json(
+        { success: false, error: FAILURE_MESSAGE },
+        { status: 500 }
+      );
     }
 
-    // 6. Return Success ONLY after customer thank-you email delivery succeeds!
+    // 5. Thank-you email to the customer, if they gave an address. A failure here does not lose the enquiry.
+    let confirmationSent = false;
+    if (email) {
+      try {
+        await sendCustomerThankYouEmail(emailData);
+        confirmationSent = true;
+      } catch (customerErr: any) {
+        console.warn('[API CONTACT] Thank-you email failed:', customerErr?.message || customerErr);
+      }
+    }
+
     return NextResponse.json({
       success: true,
-      message: `Thank you! Your enquiry has been received and a confirmation has been sent to your email (${email}).`,
+      confirmationSent,
+      message: confirmationSent
+        ? `Thank you! Your enquiry has been received and a confirmation has been sent to your email (${email}).`
+        : 'Thank you! Your enquiry has been received. Our team will call you shortly.',
     });
 
   } catch (err: any) {
     console.error('[API CONTACT ERROR]', err?.message || err);
     return NextResponse.json(
-      {
-        success: false,
-        error: `Could not send confirmation to your email: ${err?.message || 'SMTP error.'}. Please verify your email address.`,
-      },
+      { success: false, error: FAILURE_MESSAGE },
       { status: 500 }
     );
   }
