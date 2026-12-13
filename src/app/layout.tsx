@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Manrope } from 'next/font/google';
 import './globals.css';
+import { SITE_URL } from '@/config/site';
 import { SolarStoreProvider } from '@/lib/store-context';
 
 const inter = Inter({
@@ -17,8 +18,13 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: 'nitish solar — Reliable Solar Energy Solutions',
-  description: 'nitish solar provides engineering-driven solar energy solutions for residential homes, commercial enterprises, and heavy industrial facilities.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Nitish Solar | Rooftop Solar Installation in Chennai',
+    template: '%s | Nitish Solar',
+  },
+  description:
+    'Rooftop solar for homes, businesses and factories in Chennai: design, installation, net metering and subsidy support from Nitish Solar.',
 };
 
 export default function RootLayout({

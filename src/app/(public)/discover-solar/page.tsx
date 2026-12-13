@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import { DiscoverSolarExperience } from '@/components/public/discover-solar/discover-solar-experience';
 
 export const metadata: Metadata = {
-  title: 'Discover Your Solar - Real Geographic Roof Engine | Nitish Solar',
+  alternates: { canonical: '/discover-solar' },
+  title: 'Discover Your Solar: Roof Measurement Tool',
   description:
     'Measure your actual roof geometry using real satellite spatial data, calculate panel capacity, simulate solar generation, and estimate your DISCOM net metering savings.',
 };
